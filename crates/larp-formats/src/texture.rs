@@ -1413,9 +1413,8 @@ pub fn format(dxgi: u32) -> Option<Format> {
         1..=4 => (16, 1, false),
         9..=18 => (8, 1, false),
         19..=22 | 44..=47 => (4, 1, true),
-        23..=43 | 67 | 87..=93 | 116 | 117 => (4, 1, false),
+        23..=43 | 67 | 87..=93 => (4, 1, false),
         48..=59 | 85 | 86 | 115 => (2, 1, false),
-        118..=120 => (2, 1, true),
         60..=65 => (1, 1, false),
         70..=72 | 79..=81 => (8, 4, false),
         73..=78 | 82..=84 | 94..=99 => (16, 4, false),
@@ -2158,9 +2157,13 @@ mod tests {
         assert_eq!(format(77), of(16, 4, false));
         assert_eq!(format(83), of(16, 4, false));
         assert_eq!(format(98), of(16, 4, false));
-        // UNKNOWN, R32G32B32_FLOAT, R1_UNORM, R8G8_B8G8_UNORM, NV12.
+        // UNKNOWN, R32G32B32_FLOAT, R1_UNORM, R8G8_B8G8_UNORM, NV12, and the
+        // reserved gap 116-129 before P208.
         for dxgi in [0, 6, 66, 68, 103] {
             assert_eq!(format(dxgi), None);
+        }
+        for dxgi in 116..=129 {
+            assert_eq!(format(dxgi), None, "{dxgi}");
         }
     }
 
