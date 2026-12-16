@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { PALETTE_PRESETS } from '../src/palette.ts'
+import { PALETTE_PRESETS, contrastInkForHex } from '../src/palette.ts'
 
 const css = file => readFileSync(new URL('../src/' + file, import.meta.url), 'utf8')
 const rgb = hex => hex.match(/[a-f0-9]{2}/gi).map(pair => parseInt(pair, 16) / 255)
@@ -35,6 +35,19 @@ test('theme defaults keep descriptions and warnings readable on their actual sur
     readable(id + ' log hover warning', warn, rgb(tokens.surface))
     readable(id + ' log error', rgb(tokens.danger), rgb(tokens.bg))
     readable(id + ' log hover error', rgb(tokens.danger), rgb(tokens.surface))
+  }
+})
+
+test('a custom accent gets the ink with the higher contrast, not a brightness cutoff', () => {
+  for (const [accent, ink] of [
+    ['#f97316', '#0c0c0c'], ['#808080', '#0c0c0c'], ['#00ff00', '#0c0c0c'],
+    ['#141413', '#ffffff'], ['#000000', '#ffffff'], ['#ffffff', '#0c0c0c'],
+  ]) {
+    assert.equal(contrastInkForHex(accent), ink, accent)
+    readable('custom accent ' + accent, rgb(ink), rgb(accent))
+  }
+  for (const { tokens } of PALETTE_PRESETS) {
+    readable('preset accent ' + tokens.accent, rgb(contrastInkForHex(tokens.accent)), rgb(tokens.accent))
   }
 })
 

@@ -241,13 +241,21 @@ export function resolveEffectiveTokens(theme: Theme): Record<string, string> {
   return resolved
 }
 
+function channel(value: number): number {
+  const s = value / 255
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+}
+
 export function contrastInkForHex(hex: string): string {
   const clean = hex.replace('#', '')
-  const r = Number.parseInt(clean.slice(0, 2), 16)
-  const g = Number.parseInt(clean.slice(2, 4), 16)
-  const b = Number.parseInt(clean.slice(4, 6), 16)
-  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
-  return luminance > 0.54 ? '#0c0c0c' : '#ffffff'
+  const [r, g, b] = [0, 2, 4].map(at => channel(Number.parseInt(clean.slice(at, at + 2), 16)))
+  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  const contrast = (other: number) =>
+    (Math.max(luminance, other) + 0.05) / (Math.min(luminance, other) + 0.05)
+  // Pick the ink with the higher contrast, not a brightness cutoff: a mid
+  // accent such as the Ember orange needs dark text even though its raw
+  // channel average is below half.
+  return contrast(channel(12)) >= contrast(1) ? '#0c0c0c' : '#ffffff'
 }
 
 export function applyThemeToDocument(theme: Theme): void {
